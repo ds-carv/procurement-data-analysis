@@ -127,18 +127,18 @@ SELECT
     -- Compra Maverick (Sem requisição prévia de compras)
     (pr.purchasing_document_id IS NULL) AS is_maverick_spend,
 
-    -- Classificação do Status de Conformidade de Compras
+    -- Classificação do Status de Conformidade de Compras (Padronizado em ASCII limpo)
     CASE 
         WHEN (po.is_gr_based_invoice_verification = TRUE 
               AND ir.first_ir_timestamp IS NOT NULL 
               AND gr.first_gr_timestamp IS NOT NULL 
               AND ir.first_ir_timestamp < gr.first_gr_timestamp)
-            THEN 'Violação Three-Way (Fatura antes do Recebimento)'
+            THEN 'Violacao Three-Way (Fatura antes de GR)'
         WHEN COALESCE(pc.price_change_count, 0) > 0 
-            THEN 'Preço Alterado Pós-Emissão'
+            THEN 'Preco Alterado Pos-Emissao'
         WHEN pr.purchasing_document_id IS NULL 
-            THEN 'Maverick Spend (Sem Requisição Prévia)'
-        ELSE 'Conforme (Processo Padrão)'
+            THEN 'Maverick Spend (Sem Requisicao Previa)'
+        ELSE 'Conforme (Processo Padrao)'
     END AS compliance_status,
 
     CURRENT_TIMESTAMP AS _compliance_calculated_at
