@@ -95,7 +95,7 @@ COMMENT ON TABLE gold.dim_supplier IS
 
 -- ==============================================================================
 -- 3. DIMENSÃO GRUPO DE MERCADORIA / COMMODITY (gold.dim_commodity)
---    Mapeia as 21 Macro Áreas e 136 Sub-áreas de Compras da empresa
+--    Mapeia as 21 Macro Áreas e 136 Grupos de Mercadoria da empresa
 -- ==============================================================================
 DROP TABLE IF EXISTS gold.dim_commodity CASCADE;
 
@@ -109,27 +109,25 @@ WITH distinct_commodities AS (
             WHEN spend_classification = 'PR' THEN 'Diretos (Product-Related)'
             WHEN spend_classification = 'NPR' THEN 'Indiretos (Non-Product Related)'
             ELSE 'Geral / Outros'
-        END AS spend_classification_desc,
-        COALESCE(item_type, 'Standard') AS item_type
+        END AS spend_classification_desc
     FROM silver.stg_purchase_orders
 )
 SELECT 
-    ROW_NUMBER() OVER (ORDER BY macro_spend_area, commodity_group, item_type) AS commodity_key,
+    ROW_NUMBER() OVER (ORDER BY macro_spend_area, commodity_group) AS commodity_key,
     macro_spend_area,
     commodity_group,
     spend_classification_code,
     spend_classification_desc,
-    item_type,
     CURRENT_TIMESTAMP AS _gold_created_at
 FROM distinct_commodities;
 
 ALTER TABLE gold.dim_commodity ADD PRIMARY KEY (commodity_key);
+CREATE UNIQUE INDEX idx_dim_commodity_unique ON gold.dim_commodity(macro_spend_area, commodity_group, spend_classification_code);
 CREATE INDEX idx_dim_commodity_macro ON gold.dim_commodity(macro_spend_area);
 CREATE INDEX idx_dim_commodity_group ON gold.dim_commodity(commodity_group);
-CREATE INDEX idx_dim_commodity_type ON gold.dim_commodity(spend_classification_code);
 
 COMMENT ON TABLE gold.dim_commodity IS 
-'Camada Gold: Dimensão Mercadorias contendo Macro Famílias, Grupos de Mercadoria e Compras Diretas/Indiretas.';
+'Camada Gold: Dimensão Mercadorias contendo as 21 Macro Famílias, 136 Grupos de Mercadoria e Compras Diretas/Indiretas.';
 
 -- ==============================================================================
 -- 4. DIMENSÃO EMPRESA / SUBSIDIÁRIA (gold.dim_company)

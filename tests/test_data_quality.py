@@ -127,3 +127,29 @@ def test_lead_times_sanity(db_connection):
         cur.execute(query)
         row = cur.fetchone()
         assert float(row["min_pr_to_po"]) >= 0, "Lead time PR->PO não pode ser negativo!"
+
+
+def test_gold_fact_req_to_pay_integrity(db_connection):
+    """Garante que a Tabela Fato gold.fact_req_to_pay possui 251.734 linhas e valor financeiro exato."""
+    query = """
+    SELECT 
+        count(*) AS total_rows,
+        COALESCE(SUM(spend_amount_eur), 0) AS total_spend,
+        count(CASE WHEN supplier_key IS NULL THEN 1 END) AS null_suppliers,
+        count(CASE WHEN commodity_key IS NULL THEN 1 END) AS null_commodities,
+        count(CASE WHEN company_key IS NULL THEN 1 END) AS null_companies,
+        count(CASE WHEN order_date_key IS NULL THEN 1 END) AS null_dates,
+        count(CASE WHEN compliance_key IS NULL THEN 1 END) AS null_compliances
+    FROM gold.fact_req_to_pay;
+    """
+    with db_connection.cursor(cursor_factory=RealDictCursor) as cur:
+        cur.execute(query)
+        row = cur.fetchone()
+        assert row["total_rows"] == 251734, f"Esperado 251.734 linhas na Fato, obtido {row['total_rows']}"
+        assert abs(float(row["total_spend"]) - 996818747.00) < 1.0, f"Spend divergente: {row['total_spend']}"
+        assert row["null_suppliers"] == 0, "Chaves de fornecedor nulas na Fato!"
+        assert row["null_commodities"] == 0, "Chaves de commodity nulas na Fato!"
+        assert row["null_companies"] == 0, "Chaves de empresa nulas na Fato!"
+        assert row["null_dates"] == 0, "Chaves de calendário nulas na Fato!"
+        assert row["null_compliances"] == 0, "Chaves de conformidade nulas na Fato!"
+
