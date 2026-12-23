@@ -153,3 +153,25 @@ def test_gold_fact_req_to_pay_integrity(db_connection):
         assert row["null_dates"] == 0, "Chaves de calendário nulas na Fato!"
         assert row["null_compliances"] == 0, "Chaves de conformidade nulas na Fato!"
 
+
+def test_gold_kpi_views_integrity(db_connection):
+    """Garante que as Views Analíticas de KPIs e DAX-equivalent operam com reconciliação perfeita."""
+    with db_connection.cursor(cursor_factory=RealDictCursor) as cur:
+        # 1. Teste do Resumo Executivo
+        cur.execute("SELECT * FROM gold.view_kpis_executive_summary;")
+        exec_row = cur.fetchone()
+        assert exec_row["total_po_items"] == 251734
+        assert abs(float(exec_row["total_spend_eur"]) - 996818747.00) < 1.0
+        assert float(exec_row["three_way_match_rate_pct"]) > 80.0
+
+        # 2. Teste da Série Mensal (YTD acumulado)
+        cur.execute("SELECT max(ytd_spend_eur) AS final_ytd FROM gold.view_kpis_monthly_trend WHERE year = 2018;")
+        trend_row = cur.fetchone()
+        assert float(trend_row["final_ytd"]) > 900000000.0
+
+        # 3. Teste do Ranking de Fornecedores
+        cur.execute("SELECT count(*) AS total_ranked FROM gold.view_kpis_supplier_ranking;")
+        rank_row = cur.fetchone()
+        assert rank_row["total_ranked"] == 1975
+
+
