@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Executivo de Procurement (Req-to-Pay)</title>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --card-bg: #ffffff;
+            --primary: #0f172a;
+            --accent: #0284c7;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 24px;
+            line-height: 1.5;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 32px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.5px; }
+        .header p { color: #94a3b8; font-size: 14px; }
+        .meta-bar { margin-top: 16px; padding-top: 16px; border-top: 1px solid #334155; display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; }
+        
+        /* Grid de KPIs */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .kpi-title { font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+        .kpi-value { font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+        .kpi-subtext { font-size: 12px; color: var(--text-muted); }
+
+        /* Bloco de Insights */
+        .insights-card {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .insights-card h3 { color: #166534; font-size: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .insights-card ul { padding-left: 20px; color: #15803d; font-size: 14px; }
+        .insights-card li { margin-bottom: 6px; }
+
+        /* Tabelas */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .card-header { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 16px; border-bottom: 2px solid var(--bg-body); padding-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { background-color: #f1f5f9; color: var(--text-muted); font-weight: 600; text-align: left; padding: 12px 14px; border-bottom: 2px solid var(--border); }
+        td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+        tr:hover td { background-color: #f8fafc; }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-abc { background-color: #e0f2fe; color: #0369a1; }
+        .badge-kraljic { background-color: #f3e8ff; color: #7e22ce; }
+        .badge-danger { background-color: #fee2e2; color: #b91c1c; }
+        .badge-warning { background-color: #fef3c7; color: #b45309; }
+        .badge-success { background-color: #dcfce7; color: #15803d; }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 32px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media print {
+            body { padding: 0; background: #fff; }
+            .card, .header { box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📊 Relatório Executivo Semanal de Suprimentos</h1>
+            <p>Diagnóstico Integrado do Ciclo Req-to-Pay (Purchase-to-Pay) &bull; Camada Gold Data Warehouse</p>
+            <div class="meta-bar">
+                <span><strong>Dataset:</strong> BPI Challenge 2019 (Multi-Planta Corporativa)</span>
+                <span><strong>Gerado em:</strong> 23/12/2026 às 00:54</span>
+                <span><strong>Status do Pipeline:</strong> 100% Validado no PostgreSQL</span>
+            </div>
+        </div>
+
+        <!-- Cards de KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card" style="border-top: 4px solid #0284c7;">
+                <div class="kpi-title">Spend Total Acumulado</div>
+                <div class="kpi-value">€ 996.818.747,00</div>
+                <div class="kpi-subtext">251.734 itens em 76.349 ordens de compra</div>
+            </div>
+            <div class="kpi-card" style="border-top: 4px solid #ef4444;">
+                <div class="kpi-title">Maverick Spend (Alerta)</div>
+                <div class="kpi-value" style="color: #ef4444;">81.1%</div>
+                <div class="kpi-subtext">€ 808.267.799,00 sem requisição formal prévia</div>
+            </div>
+            <div class="kpi-card" style="border-top: 4px solid #10b981;">
+                <div class="kpi-title">Three-Way Match Rate</div>
+                <div class="kpi-value" style="color: #10b981;">83.6%</div>
+                <div class="kpi-subtext">Conformidade entre Pedido, Entrega e Fatura</div>
+            </div>
+            <div class="kpi-card" style="border-top: 4px solid #f59e0b;">
+                <div class="kpi-title">Lead Time Médio de Entrega</div>
+                <div class="kpi-value">15.5 dias</div>
+                <div class="kpi-subtext">Aprovação interna: 0.9 dias</div>
+            </div>
+        </div>
+
+        <!-- Bloco de Insights Executivos -->
+        <div class="insights-card">
+            <h3>📌 Principais Destaques & Ações Recomendadas para a Diretoria</h3>
+            <ul>
+                <li><strong>Oportunidade Crítica de Economia:</strong> 81,1% do volume financeiro foi contratado via Maverick Spend. A exigência de requisição prévia com alçadas de aprovação pode gerar entre 5% e 12% de savings imediatos via negociação em bloco.</li>
+                <li><strong>Concentração de Fornecedores:</strong> Apenas 219 fornecedores (Curva ABC - Classe A) concentram quase 80% de todo o gasto corporativo. Recomendamos focar as auditorias de contratos prioritariamente nesses parceiros.</li>
+                <li><strong>Nível de Serviço Saudável:</strong> O lead time médio de entrega física está estabilizado em 15,5 dias, com 83,6% das faturas conciliadas com sucesso no Three-Way Matching.</li>
+            </ul>
+        </div>
+
+        <!-- Top Fornecedores -->
+        <div class="card">
+            <div class="card-header">🏆 Top 5 Parceiros Comerciais Mais Representativos (Curva ABC / Kraljic)</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="text-align: center;">Rank</th>
+                        <th>Razão Social (Fictícia)</th>
+                        <th>Curva ABC</th>
+                        <th>Kraljic</th>
+                        <th style="text-align: right;">Spend Acumulado</th>
+                        <th style="text-align: center;">Share (%)</th>
+                        <th style="text-align: center;">Lead Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+        <tr>
+            <td style="text-align: center; font-weight: bold; color: #64748b;">#1</td>
+            <td>
+                <strong>Quantum LogÃ­stica & DistribuiÃ§Ã£o Comercial Ltda.</strong><br>
+                <small style="color: #64748b;">CNPJ: 00.499.288/0001-37</small>
+            </td>
+            <td><span class="badge badge-abc">Classe A</span></td>
+            <td><span class="badge badge-kraljic">EstratÃ©gico</span></td>
+            <td style="text-align: right; font-weight: bold; color: #0f172a;">€ 32.104.521,00</td>
+            <td style="text-align: center;">3.2%</td>
+            <td style="text-align: center; color: #0284c7; font-weight: bold;">10.1 dias</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align: center; font-weight: bold; color: #64748b;">#2</td>
+            <td>
+                <strong>Orion Transportes Pesados Comercial Ltda.</strong><br>
+                <small style="color: #64748b;">CNPJ: 00.189.276/0001-92</small>
+            </td>
+            <td><span class="badge badge-abc">Classe A</span></td>
+            <td><span class="badge badge-kraljic">EstratÃ©gico</span></td>
+            <td style="text-align: right; font-weight: bold; color: #0f172a;">€ 30.251.481,00</td>
+            <td style="text-align: center;">3.0%</td>
+            <td style="text-align: center; color: #0284c7; font-weight: bold;">14.1 dias</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align: center; font-weight: bold; color: #64748b;">#3</td>
+            <td>
+                <strong>Optima Transportes Pesados S.A.</strong><br>
+                <small style="color: #64748b;">CNPJ: 00.550.740/0001-68</small>
+            </td>
+            <td><span class="badge badge-abc">Classe A</span></td>
+            <td><span class="badge badge-kraljic">EstratÃ©gico</span></td>
+            <td style="text-align: right; font-weight: bold; color: #0f172a;">€ 24.691.895,00</td>
+            <td style="text-align: center;">2.5%</td>
+            <td style="text-align: center; color: #0284c7; font-weight: bold;">14.0 dias</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align: center; font-weight: bold; color: #64748b;">#4</td>
+            <td>
+                <strong>Orion ComÃ©rcio Internacional IndÃºstria e ComÃ©rcio S.A.</strong><br>
+                <small style="color: #64748b;">CNPJ: 00.804.898/0001-46</small>
+            </td>
+            <td><span class="badge badge-abc">Classe A</span></td>
+            <td><span class="badge badge-kraljic">EstratÃ©gico</span></td>
+            <td style="text-align: right; font-weight: bold; color: #0f172a;">€ 23.153.203,00</td>
+            <td style="text-align: center;">2.3%</td>
+            <td style="text-align: center; color: #0284c7; font-weight: bold;">16.4 dias</td>
+        </tr>
+        
+        <tr>
+            <td style="text-align: center; font-weight: bold; color: #64748b;">#5</td>
+            <td>
+                <strong>Titan Insumos Industriais LogÃ­stica Integrada S.A.</strong><br>
+                <small style="color: #64748b;">CNPJ: 00.893.191/0001-57</small>
+            </td>
+            <td><span class="badge badge-abc">Classe A</span></td>
+            <td><span class="badge badge-kraljic">EstratÃ©gico</span></td>
+            <td style="text-align: right; font-weight: bold; color: #0f172a;">€ 22.243.010,00</td>
+            <td style="text-align: center;">2.2%</td>
+            <td style="text-align: center; color: #0284c7; font-weight: bold;">20.5 dias</td>
+        </tr>
+        
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Auditoria de Conformidade -->
+        <div class="card">
+            <div class="card-header">🛡️ Radiografia do Funil de Riscos e Conformidade de Processos</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Status de Auditoria</th>
+                        <th>Nível de Risco</th>
+                        <th style="text-align: right;">Qtd Itens</th>
+                        <th style="text-align: right;">Volume Financeiro</th>
+                        <th style="text-align: center;">Share (%)</th>
+                        <th>Ação de Governança</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+        <tr>
+            <td><strong>Maverick Spend (Sem Requisicao Previa)</strong></td>
+            <td><span class="badge badge-danger">Alto Risco</span></td>
+            <td style="text-align: right;">195,994</td>
+            <td style="text-align: right; font-weight: bold;">€ 681.266.429,00</td>
+            <td style="text-align: center;">68.3%</td>
+            <td><small style="color: #475569;">Auditoria de Processo & Regularizacao</small></td>
+        </tr>
+        
+        <tr>
+            <td><strong>Conforme (Processo Padrao)</strong></td>
+            <td><span class="badge badge-success">Baixo Risco</span></td>
+            <td style="text-align: right;">44,516</td>
+            <td style="text-align: right; font-weight: bold;">€ 175.617.845,00</td>
+            <td style="text-align: center;">17.6%</td>
+            <td><small style="color: #475569;">Liberado</small></td>
+        </tr>
+        
+        <tr>
+            <td><strong>Preco Alterado Pos-Emissao</strong></td>
+            <td><span class="badge badge-success">Medio Risco</span></td>
+            <td style="text-align: right;">11,224</td>
+            <td style="text-align: right; font-weight: bold;">€ 139.934.473,00</td>
+            <td style="text-align: center;">14.0%</td>
+            <td><small style="color: #475569;">Validacao Financeira de Variacao</small></td>
+        </tr>
+        
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><strong>Procurement Data Analysis &bull; Req-to-Pay Architecture</strong> &bull; Desenvolvido por D.Carvalho</p>
+            <p>Projeto de Engenharia e Análise de Dados &bull; Repositório de Código no GitHub</p>
+        </div>
+    </div>
+</body>
+</html>
