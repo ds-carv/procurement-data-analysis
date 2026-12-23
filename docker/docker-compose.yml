@@ -11,7 +11,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-procurement_dw}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+      - ./init-db.sql:/docker-entrypoint-initdb.d/00_init-db.sql:ro
+      - ./01_create_bronze_tables.sql:/docker-entrypoint-initdb.d/01_create_bronze_tables.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-procurement_admin} -d ${POSTGRES_DB:-procurement_dw}"]
       interval: 10s
