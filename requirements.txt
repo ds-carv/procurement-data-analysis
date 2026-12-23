@@ -1,0 +1,12 @@
+# Conexão com banco e manipulação de dados
+psycopg2-binary>=2.9.9
+SQLAlchemy>=2.0.28
+pandas>=2.2.1
+
+# Configurações e utilitários
+python-dotenv>=1.0.1
+pydantic>=2.6.4
+
+# Testes automatizados e qualidade
+pytest>=8.1.1
+ruff>=0.3.4
